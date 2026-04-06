@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1024">
+<title>ナオミの韓国ファッション大変身！</title>
+<style>
+:root {
+  --pink: #ff6b9d;
+  --pink-light: #ffb7c5;
+  --pink-bg: #fff0f5;
+  --purple: #c084fc;
+  --mint: #6ee7b7;
+  --yellow: #fde68a;
+  --red: #ef4444;
+  --gray: #9ca3af;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #1a1a2e; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Segoe UI', 'Hiragino Sans', sans-serif; overflow: hidden; }
+
+#game-container {
+  width: 1024px; height: 600px;
+  position: relative; overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 0 60px rgba(255,107,157,0.4);
+}
+
+/* ===== SCREENS ===== */
+.screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.screen:not(.active) { display: none !important; }
+
+/* ===== MAIN SCREEN ===== */
+#screen-main { background: #87CEEB; }
+
+/* Sky gradient */
+#sky {
+  position: absolute; top: 0; left: 0; right: 0; height: 220px;
+  background: linear-gradient(180deg, #4facfe 0%, #a8edea 100%);
+}
+
+/* Street scroll wrapper */
+#street-scroll {
+  position: absolute; bottom: 0; left: 0;
+  width: 3000px; height: 420px;
+  animation: scrollStreet 25s linear infinite;
+}
+@keyframes scrollStreet {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-1500px); }
+}
+
+/* Buildings layer */
+.building {
+  position: absolute; bottom: 100px;
+  display: flex; flex-direction: column; align-items: center;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.building:hover { transform: translateY(-5px); }
+.building-body {
+  border-radius: 8px 8px 0 0;
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding-bottom: 8px;
+}
+.building-sign {
+  background: rgba(255,255,255,0.9);
+  border: 2px solid rgba(0,0,0,0.15);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 13px; font-weight: bold;
+  text-align: center; white-space: nowrap;
+  margin-bottom: 6px;
+}
+.building-windows {
+  position: absolute; top: 10px; left: 0; right: 0;
+  display: flex; flex-wrap: wrap; gap: 5px; padding: 8px;
+  justify-content: center;
+}
+.window {
+  width: 14px; height: 16px;
+  background: rgba(255,255,200,0.8);
+  border-radius: 2px;
+  border: 1px solid rgba(0,0,0,0.2);
+}
+
+/* Sidewalk */
+#sidewalk {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 100px;
+  background: linear-gradient(180deg, #e8e0d0 0%, #d4c8b0 100%);
+}
+#sidewalk::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: repeating-linear-gradient(90deg, #ffd700 0px, #ffd700 40px, #333 40px, #333 80px);
+}
+
+/* Road */
+#road {
+  position: absolute; bottom: 0; left: 0;
+  width: 3000px; height: 60px;
+  background: #555;
+  border-top: 4px solid #888;
+}
+#road::after {
+  content: '';
+  position: absolute; top: 50%; left: 0;
+  width: 100%; height: 4px; margin-top: -2px;
+  background: repeating-linear-gradient(90deg, #fff 0px, #fff 40px, transparent 40px, transparent 80px);
+}
+
+/* Character on main screen */
+#char-wrap {
+  position: absolute; bottom: 100px; left: 140px;
+  z-index: 10;
+  animation: walkBob 0.6s ease-in-out infinite alternate;
+}
+@keyframes walkBob { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+
+/* ===== CHARACTER PARTS ===== */
+.char-body { position: relative; width: 90px; height: 220px; }
+
+.char-hair {
+  position: absolute; top: 0; left: 5px;
+  width: 80px; height: 55px;
+  background: #1a1a1a;
+  border-radius: 40px 40px 10px 10px;
+  z-index: 4;
+}
+.char-hair::after {
+  content: '';
+  position: absolute; bottom: -25px; left: -5px; right: -5px; height: 30px;
+  background: inherit;
+  border-radius: 0 0 15px 15px;
+  z-index: -1;
+}
+
+/* Hair styles */
+.hair-perm { border-radius: 50% 50% 30% 30% !important; box-shadow: -8px -4px 0 -2px var(--c, #1a1a1a), 8px -4px 0 -2px var(--c, #1a1a1a), -12px 8px 0 -2px var(--c, #1a1a1a), 12px 8px 0 -2px var(--c, #1a1a1a) !important; height: 65px !important; }
+.hair-bob { height: 40px !important; border-radius: 40px 40px 5px 5px !important; }
+.hair-bob::after { height: 15px !important; }
+.hair-color-brown { background: #6b3a2a !important; }
+.hair-color-pink { background: #e8a0b0 !important; }
+.hair-color-blonde { background: #d4a847 !important; }
+.hair-hairpin::before { content: '📌'; position: absolute; top: -8px; right: -2px; font-size: 18px; z-index: 5; }
+
+.char-face {
+  position: absolute; top: 18px; left: 18px;
+  font-size: 46px; line-height: 1;
+  z-index: 5;
+  user-select: none;
+}
+.face-sunglass::after {
+  content: '🕶️';
+  position: absolute; top: 4px; left: 0;
+  font-size: 30px;
+}
+
+.char-top {
+  position: absolute; top: 76px; left: 8px;
+  width: 74px; height: 70px;
+  background: linear-gradient(180deg, #c8c8c8, #b0b0b0);
+  border-radius: 8px 8px 2px 2px;
+  z-index: 3;
+}
+/* Jersey stripes */
+.char-top::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(90deg, transparent 0px, transparent 10px, rgba(255,255,255,0.15) 10px, rgba(255,255,255,0.15) 12px);
+  border-radius: inherit;
+}
+
+.top-knit {
+  background: linear-gradient(135deg, #ff9fb0, #f9c6cf) !important;
+}
+.top-knit::before {
+  background: repeating-linear-gradient(180deg, transparent 0px, transparent 4px, rgba(255,255,255,0.2) 4px, rgba(255,255,255,0.2) 5px) !important;
+}
+.top-lace {
+  background: #fff5f5 !important;
+  border: 2px solid #ffd0d8 !important;
+}
+.top-lace::before { background: none !important; }
+.top-lace::after {
+  content: '';
+  position: absolute; top: 5px; left: 5px; right: 5px; bottom: 5px;
+  border: 1px dashed #ffb0c0;
+  border-radius: 4px;
+}
+.top-onepiece {
+  background: linear-gradient(135deg, #b0c4e8, #90a8d0) !important;
+  height: 130px !important;
+}
+.top-onepiece::before {
+  background: repeating-linear-gradient(45deg, transparent 0px, transparent 8px, rgba(255,255,255,0.1) 8px, rgba(255,255,255,0.1) 9px) !important;
+  height: 100% !important;
+}
+
+.char-bottom {
+  position: absolute; top: 143px; left: 9px;
+  width: 72px; height: 55px;
+  background: linear-gradient(180deg, #b8b8b8, #a0a0a0);
+  z-index: 2;
+}
+
+.char-shoes {
+  position: absolute; top: 195px; left: 6px;
+  width: 78px; height: 22px;
+  background: #f0f0f0;
+  border-radius: 4px 4px 6px 6px;
+  z-index: 3;
+}
+.shoes-color-sneaker {
+  background: linear-gradient(90deg, #ff6b9d, #c084fc, #60a5fa) !important;
+}
+.shoes-platform-boots {
+  background: #2d2d2d !important;
+  height: 30px !important;
+  top: 190px !important;
+  border-radius: 4px 4px 2px 2px !important;
+}
+.shoes-platform-boots::after {
+  content: '';
+  position: absolute; bottom: -4px; left: 0; right: 0; height: 6px;
+  background: #1a1a1a;
+  border-radius: 0 0 4px 4px;
+}
+.shoes-strap-heels {
+  background: #c9a0dc !important;
+  height: 18px !important;
+  top: 198px !important;
+  clip-path: polygon(0 0, 70% 0, 100% 100%, 0% 100%) !important;
+}
+
+.char-accessory {
+  position: absolute; top: 110px; right: -14px;
+  width: 22px; height: 28px;
+  z-index: 6;
+  display: none;
+}
+.acc-bag {
+  display: block !important;
+  background: #e8a0b0;
+  border-radius: 4px;
+  border: 2px solid #c07080;
+}
+.acc-bag::after {
+  content: '';
+  position: absolute; top: -6px; left: 4px; right: 4px; height: 7px;
+  border: 2px solid #c07080;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+}
+
+/* ===== HUD ===== */
+#hud {
+  position: absolute; top: 12px; left: 0; right: 0;
+  display: flex; justify-content: center; gap: 16px;
+  z-index: 20;
+}
+.hud-item {
+  background: rgba(255,255,255,0.92);
+  border-radius: 20px; padding: 6px 16px;
+  font-weight: bold; font-size: 15px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  display: flex; align-items: center; gap: 6px;
+}
+#hud-money { color: #e05c00; border: 2px solid #ffd700; }
+#hud-fp { color: #7c3aed; border: 2px solid var(--purple); }
+#hud-subs { color: var(--red); border: 2px solid #fca5a5; }
+
+/* Progress bar */
+#progress-bar-wrap {
+  position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
+  width: 300px; z-index: 20;
+}
+#progress-bar-bg {
+  background: rgba(255,255,255,0.7); border-radius: 10px; height: 12px;
+  border: 1px solid rgba(255,0,0,0.3);
+  overflow: hidden;
+}
+#progress-bar-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #ff6b9d, #ff0000);
+  border-radius: 10px;
+  transition: width 0.5s ease;
+}
+#progress-label {
+  text-align: center; font-size: 11px; color: rgba(255,255,255,0.9);
+  font-weight: bold; margin-top: 2px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+/* ===== ACTION BAR ===== */
+#action-bar {
+  position: absolute; bottom: 12px; left: 0; right: 0;
+  display: flex; justify-content: center; gap: 16px;
+  z-index: 20;
+}
+.action-btn {
+  padding: 10px 24px; border: none; border-radius: 25px;
+  font-size: 15px; font-weight: bold; cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.action-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.2); }
+.action-btn:active { transform: translateY(0); }
+
+#btn-youtube {
+  background: #ff0000; color: #fff;
+  animation: pulseYT 2.5s ease-in-out infinite;
+}
+@keyframes pulseYT {
+  0%,100% { box-shadow: 0 0 0 0 rgba(255,0,0,0.5); }
+  50% { box-shadow: 0 0 0 10px rgba(255,0,0,0); }
+}
+
+#btn-wardrobe { background: linear-gradient(135deg, var(--purple), var(--pink)); color: #fff; }
+
+/* ===== SHOP SCREEN ===== */
+#screen-shop {
+  background: rgba(0,0,0,0.65);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 30;
+}
+#shop-modal {
+  background: var(--pink-bg);
+  border-radius: 20px; width: 720px; max-height: 540px;
+  padding: 24px; border: 3px solid var(--pink-light);
+  box-shadow: 0 20px 60px rgba(255,107,157,0.35);
+  display: flex; flex-direction: column; gap: 16px;
+  overflow: hidden;
+}
+#shop-header {
+  display: flex; align-items: center; justify-content: space-between;
+}
+#shop-title { font-size: 22px; font-weight: bold; color: #333; }
+#shop-close-btn {
+  background: var(--pink); color: #fff; border: none;
+  border-radius: 50%; width: 34px; height: 34px;
+  font-size: 18px; cursor: pointer; font-weight: bold;
+  display: flex; align-items: center; justify-content: center;
+}
+#shop-close-btn:hover { background: #e0447a; }
+#shop-items-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  overflow-y: auto; padding-right: 4px;
+}
+.shop-item-card {
+  background: #fff; border-radius: 14px;
+  border: 2px solid #ffe0e8;
+  padding: 14px 12px; text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.shop-item-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(255,150,180,0.3); }
+.item-preview {
+  font-size: 36px; margin-bottom: 6px; line-height: 1;
+}
+.item-name { font-size: 13px; font-weight: bold; color: #333; margin-bottom: 2px; }
+.item-name-ko { font-size: 11px; color: #888; margin-bottom: 6px; }
+.item-stats { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; }
+.item-price { background: #fff3cd; border-radius: 10px; padding: 2px 8px; font-size: 12px; font-weight: bold; color: #e05c00; }
+.item-fp { background: #f0e6ff; border-radius: 10px; padding: 2px 8px; font-size: 12px; font-weight: bold; color: #7c3aed; }
+.btn-buy {
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  color: #fff; border: none; border-radius: 18px;
+  padding: 7px 18px; font-size: 13px; font-weight: bold;
+  cursor: pointer; width: 100%;
+  transition: opacity 0.2s;
+}
+.btn-buy:hover { opacity: 0.85; }
+.btn-buy:disabled { background: #ccc; cursor: not-allowed; opacity: 1; }
+.btn-buy.purchased { background: #6ee7b7; cursor: default; }
+
+/* ===== SPARKLE EFFECT ===== */
+#sparkle-container {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 999;
+}
+.sparkle {
+  position: absolute; pointer-events: none;
+  animation: sparkleFly 0.9s ease-out forwards;
+  font-size: 20px;
+}
+@keyframes sparkleFly {
+  0% { opacity: 1; transform: translate(0,0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0); }
+}
+
+/* ===== DRESSUP SCREEN ===== */
+#screen-dressup {
+  background: linear-gradient(135deg, #ffe4f0, #f0e4ff);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 20px;
+  z-index: 40;
+}
+#dressup-title {
+  font-size: 32px; font-weight: bold;
+  background: linear-gradient(90deg, var(--pink), var(--purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes popIn {
+  0% { transform: scale(0); }
+  100% { transform: scale(1); }
+}
+#dressup-compare {
+  display: flex; align-items: flex-end; gap: 60px;
+}
+.dressup-box {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.dressup-label {
+  font-size: 16px; font-weight: bold; color: #666;
+  background: rgba(255,255,255,0.7); border-radius: 10px; padding: 4px 14px;
+}
+.dressup-arrow { font-size: 48px; margin-bottom: 20px; animation: arrowPulse 0.8s ease-in-out infinite alternate; }
+@keyframes arrowPulse { from { transform: scale(1); } to { transform: scale(1.2); } }
+#btn-dressup-ok {
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  color: #fff; border: none; border-radius: 25px;
+  padding: 12px 40px; font-size: 18px; font-weight: bold;
+  cursor: pointer; box-shadow: 0 4px 20px rgba(255,107,157,0.4);
+}
+#btn-dressup-ok:hover { opacity: 0.9; transform: translateY(-2px); }
+#dressup-fp-gained { font-size: 20px; color: #7c3aed; font-weight: bold; }
+
+/* ===== YOUTUBE SCREEN ===== */
+#screen-youtube {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 20px;
+  z-index: 40;
+}
+#youtube-phone {
+  width: 340px; background: #fff; border-radius: 24px;
+  padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  border: 4px solid #333;
+}
+#youtube-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+}
+#youtube-logo { color: #ff0000; font-size: 28px; font-weight: bold; letter-spacing: -1px; }
+#youtube-thumbnail {
+  background: linear-gradient(135deg, #ffe4f0, #f0e4ff);
+  border-radius: 12px; height: 180px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; margin-bottom: 12px;
+  font-size: 14px; color: #999;
+  position: relative;
+}
+#youtube-title-display {
+  font-size: 15px; font-weight: bold; color: #333;
+  margin-bottom: 8px; line-height: 1.4;
+}
+#youtube-meta { font-size: 12px; color: #999; margin-bottom: 12px; }
+#youtube-post-btn {
+  background: #ff0000; color: #fff; border: none;
+  width: 100%; padding: 12px; border-radius: 8px;
+  font-size: 16px; font-weight: bold; cursor: pointer;
+}
+#youtube-post-btn:hover { background: #cc0000; }
+#youtube-result {
+  text-align: center; display: none;
+}
+#result-number {
+  font-size: 52px; font-weight: bold; color: var(--yellow);
+  animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+#result-label { color: #fff; font-size: 20px; }
+#result-total { color: var(--pink-light); font-size: 15px; margin-top: 4px; }
+#btn-youtube-back {
+  background: rgba(255,255,255,0.15); color: #fff;
+  border: 2px solid rgba(255,255,255,0.3); border-radius: 20px;
+  padding: 10px 28px; font-size: 15px; cursor: pointer;
+}
+#btn-youtube-back:hover { background: rgba(255,255,255,0.25); }
+
+/* ===== CLEAR SCREEN ===== */
+#screen-clear {
+  background: linear-gradient(135deg, #ff6b9d, #c084fc, #60a5fa);
+  background-size: 300% 300%;
+  animation: gradientShift 3s ease infinite;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 16px;
+  z-index: 50; overflow: hidden;
+}
+@keyframes gradientShift {
+  0%,100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+#clear-title {
+  font-size: 48px; font-weight: bold; color: #fff;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  text-align: center;
+}
+#clear-subtitle { font-size: 20px; color: rgba(255,255,255,0.9); text-align: center; }
+#clear-char-area {
+  background: rgba(255,255,255,0.2);
+  border-radius: 20px; padding: 20px 40px;
+  display: flex; align-items: center; gap: 30px;
+}
+#clear-before-label, #clear-after-label {
+  font-size: 14px; color: rgba(255,255,255,0.8);
+  text-align: center; margin-bottom: 8px;
+}
+#btn-restart {
+  background: #fff; color: var(--pink);
+  border: none; border-radius: 25px;
+  padding: 14px 44px; font-size: 18px; font-weight: bold;
+  cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+#btn-restart:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.3); }
+
+/* Fireworks */
+.firework {
+  position: absolute; pointer-events: none;
+  animation: fireworkBurst 1s ease-out forwards;
+  font-size: 28px;
+}
+@keyframes fireworkBurst {
+  0% { transform: scale(0) translateY(0); opacity: 1; }
+  50% { transform: scale(1.5) translateY(-20px); opacity: 1; }
+  100% { transform: scale(0.5) translateY(-40px); opacity: 0; }
+}
+
+/* ===== SHOP ICONS ON STREET ===== */
+.shop-building { cursor: pointer; }
+.shop-building:hover .building-body { filter: brightness(1.1); }
+.shop-open-tag {
+  position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+  background: #ff6b9d; color: #fff;
+  font-size: 10px; font-weight: bold;
+  padding: 2px 6px; border-radius: 8px;
+  white-space: nowrap;
+}
+
+/* ===== NOTIFICATION ===== */
+#notification {
+  position: absolute; top: 80px; left: 50%; transform: translateX(-50%);
+  background: rgba(0,0,0,0.8); color: #fff;
+  padding: 10px 24px; border-radius: 20px;
+  font-size: 15px; font-weight: bold;
+  z-index: 100; pointer-events: none;
+  opacity: 0; transition: opacity 0.3s;
+  white-space: nowrap;
+}
+#notification.show { opacity: 1; }
+
+/* Shake animation */
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+.shake { animation: shake 0.4s ease-in-out; }
+
+/* ===== TITLE SCREEN ===== */
+#screen-title {
+  background: linear-gradient(135deg, #ffe4f0 0%, #f0e4ff 50%, #e4f0ff 100%);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 24px;
+  z-index: 60;
+}
+#title-logo {
+  font-size: 34px; font-weight: bold; text-align: center; line-height: 1.3;
+  background: linear-gradient(90deg, var(--pink), var(--purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+#title-char { font-size: 80px; animation: walkBob 0.8s ease-in-out infinite alternate; }
+#title-desc { font-size: 15px; color: #666; text-align: center; line-height: 1.8; }
+#btn-start {
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  color: #fff; border: none; border-radius: 30px;
+  padding: 16px 52px; font-size: 20px; font-weight: bold;
+  cursor: pointer; box-shadow: 0 6px 24px rgba(255,107,157,0.5);
+  animation: pulseYT 2s ease-in-out infinite;
+}
+#btn-start:hover { transform: translateY(-3px); }
+
+/* scrollbar style */
+#shop-items-grid::-webkit-scrollbar { width: 6px; }
+#shop-items-grid::-webkit-scrollbar-track { background: transparent; }
+#shop-items-grid::-webkit-scrollbar-thumb { background: var(--pink-light); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="game-container">
+
+  <!-- TITLE SCREEN -->
+  <div class="screen active" id="screen-title">
+    <div id="title-char">👧</div>
+    <div id="title-logo">ナオミの<br>韓国ファッション大変身！</div>
+    <div id="title-desc">
+      ジャージ女子のナオミが韓国の街でショッピング！<br>
+      大変身してYouTubeで100万人のスターになろう！✨
+    </div>
+    <button id="btn-start" class="action-btn">ゲームスタート！</button>
+  </div>
+
+  <!-- MAIN SCREEN -->
+  <div class="screen" id="screen-main">
+    <!-- Sky -->
+    <div id="sky"></div>
+
+    <!-- Scrolling street -->
+    <div id="street-scroll">
+      <!-- Buildings (defined by JS) -->
+      <div id="buildings-layer"></div>
+      <!-- Road -->
+      <div id="road"></div>
+    </div>
+    <!-- Sidewalk (static overlay) -->
+    <div id="sidewalk"></div>
+
+    <!-- Character -->
+    <div id="char-wrap">
+      <div class="char-body" id="main-char">
+        <div class="char-hair" id="char-hair"></div>
+        <div class="char-face" id="char-face">😊</div>
+        <div class="char-top" id="char-top"></div>
+        <div class="char-bottom" id="char-bottom"></div>
+        <div class="char-shoes" id="char-shoes"></div>
+        <div class="char-accessory" id="char-accessory"></div>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-item" id="hud-money">💰 ₩<span id="hud-money-val">80,000</span></div>
+      <div class="hud-item" id="hud-fp">✨ FP: <span id="hud-fp-val">0</span></div>
+      <div class="hud-item" id="hud-subs">📺 <span id="hud-subs-val">0</span>人</div>
+    </div>
+
+    <!-- Progress -->
+    <div id="progress-bar-wrap">
+      <div id="progress-bar-bg"><div id="progress-bar-fill"></div></div>
+      <div id="progress-label">YouTube登録者: 0 / 1,000,000人</div>
+    </div>
+
+    <!-- Action bar -->
+    <div id="action-bar">
+      <button class="action-btn" id="btn-youtube">▶ YouTube投稿</button>
+      <button class="action-btn" id="btn-wardrobe">👗 今のコーデ確認</button>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification"></div>
+  </div>
+
+  <!-- SHOP SCREEN -->
+  <div class="screen" id="screen-shop">
+    <div id="shop-modal">
+      <div id="shop-header">
+        <div id="shop-title">🛍️ ショップ</div>
+        <button id="shop-close-btn">✕</button>
+      </div>
+      <div id="shop-items-grid"></div>
+    </div>
+  </div>
+
+  <!-- DRESSUP SCREEN -->
+  <div class="screen" id="screen-dressup">
+    <div id="dressup-title">✨ 大変身！✨</div>
+    <div id="dressup-fp-gained"></div>
+    <div id="dressup-compare">
+      <div class="dressup-box">
+        <div class="dressup-label">ビフォー</div>
+        <div id="dressup-before"></div>
+      </div>
+      <div class="dressup-arrow">→</div>
+      <div class="dressup-box">
+        <div class="dressup-label">アフター</div>
+        <div id="dressup-after"></div>
+      </div>
+    </div>
+    <button id="btn-dressup-ok" class="action-btn">やった！続ける</button>
+  </div>
+
+  <!-- YOUTUBE SCREEN -->
+  <div class="screen" id="screen-youtube">
+    <div id="youtube-phone">
+      <div id="youtube-header">
+        <div id="youtube-logo">▶ YouTube</div>
+      </div>
+      <div id="youtube-thumbnail"></div>
+      <div id="youtube-title-display">「韓国でショッピング！変身コーデ公開✨」</div>
+      <div id="youtube-meta">ナオミのファッションチャンネル</div>
+      <button id="youtube-post-btn">📤 動画を投稿する</button>
+    </div>
+    <div id="youtube-result">
+      <div id="result-number">+0</div>
+      <div id="result-label">人が登録！</div>
+      <div id="result-total"></div>
+    </div>
+    <button id="btn-youtube-back" class="action-btn">← 街に戻る</button>
+  </div>
+
+  <!-- CLEAR SCREEN -->
+  <div class="screen" id="screen-clear">
+    <div id="clear-title">🎉 100万人達成！！！</div>
+    <div id="clear-subtitle">ナオミはYouTubeスターになった！</div>
+    <div id="clear-char-area">
+      <div>
+        <div id="clear-before-label">最初のナオミ</div>
+        <div id="clear-before-char"></div>
+      </div>
+      <div style="font-size:48px; color:#fff;">→</div>
+      <div>
+        <div id="clear-after-label">スターのナオミ✨</div>
+        <div id="clear-after-char"></div>
+      </div>
+    </div>
+    <button id="btn-restart" class="action-btn">もう一度プレイ！</button>
+  </div>
+
+  <!-- Sparkle container (global) -->
+  <div id="sparkle-container"></div>
+</div>
+
+<script>
+// ===========================
+// ITEMS DATA
+// ===========================
+const ITEMS = {
+  clothes: [
+    { id:"knit-top", name:"カラーニットトップス", nameKo:"컬러 니트 탑", price:15000, fp:20,
+      slot:"top", cssClass:"top-knit", emoji:"🧶", hidesBottom:false },
+    { id:"lace-blouse", name:"レースブラウス", nameKo:"레이스 블라우스", price:25000, fp:35,
+      slot:"top", cssClass:"top-lace", emoji:"👚", hidesBottom:false },
+    { id:"check-onepiece", name:"チェックワンピース", nameKo:"체크 원피스", price:40000, fp:50,
+      slot:"top", cssClass:"top-onepiece", emoji:"👗", hidesBottom:true }
+  ],
+  shoes: [
+    { id:"color-sneaker", name:"カラースニーカー", nameKo:"컬러 스니커즈", price:20000, fp:15,
+      slot:"shoes", cssClass:"shoes-color-sneaker", emoji:"👟" },
+    { id:"platform-boots", name:"プラットフォームブーツ", nameKo:"플랫폼 부츠", price:35000, fp:40,
+      slot:"shoes", cssClass:"shoes-platform-boots", emoji:"👢" },
+    { id:"strap-heels", name:"ストラップヒール", nameKo:"스트랩 힐", price:45000, fp:45,
+      slot:"shoes", cssClass:"shoes-strap-heels", emoji:"👠" }
+  ],
+  accessory: [
+    { id:"mini-bag", name:"ミニショルダーバッグ", nameKo:"미니 숄더백", price:18000, fp:20,
+      slot:"accessory", cssClass:"acc-bag", emoji:"👜" },
+    { id:"sunglasses", name:"オーバーサイズサングラス", nameKo:"오버사이즈 선글라스", price:12000, fp:15,
+      slot:"face", cssClass:"face-sunglass", emoji:"🕶️" },
+    { id:"hairpin", name:"K-POPヘアピン", nameKo:"K팝 헤어핀", price:8000, fp:10,
+      slot:"hair", cssClass:"hair-hairpin", emoji:"📌" }
+  ],
+  salon: [
+    { id:"perm", name:"韓国ウェーブパーマ", nameKo:"한국 웨이브 펌", price:30000, fp:30,
+      slot:"hairStyle", cssClass:"hair-perm", emoji:"💇" },
+    { id:"color-brown", name:"ブラウンカラー", nameKo:"브라운 컬러", price:25000, fp:25,
+      slot:"hairColor", cssClass:"hair-color-brown", emoji:"🟫" },
+    { id:"color-pink", name:"ピンクカラー", nameKo:"핑크 컬러", price:25000, fp:25,
+      slot:"hairColor", cssClass:"hair-color-pink", emoji:"🌸" },
+    { id:"color-blonde", name:"ブロンドカラー", nameKo:"블론드 컬러", price:25000, fp:25,
+      slot:"hairColor", cssClass:"hair-color-blonde", emoji:"✨" },
+    { id:"short-bob", name:"ショートボブカット", nameKo:"숏 보브 컷", price:20000, fp:20,
+      slot:"hairStyle", cssClass:"hair-bob", emoji:"✂️" }
+  ]
+};
+
+// All items flat
+const ALL_ITEMS = [...ITEMS.clothes, ...ITEMS.shoes, ...ITEMS.accessory, ...ITEMS.salon];
+
+const SHOP_META = {
+  clothes:     { title:"옷가게 (服屋)", icon:"👗" },
+  shoes:       { title:"신발가게 (靴屋)", icon:"👟" },
+  accessory:   { title:"액세서리샵 (アクセサリー)", icon:"💍" },
+  salon:       { title:"미용실 (美容室)", icon:"💇" },
+  convenience: { title:"편의점 (コンビニ)", icon:"🏪" }
+};
+
+const BUILDINGS = [
+  { shop:"clothes",     color:"#ff9fb0", label:"옷가게",     x:100,  w:130, h:200 },
+  { shop:"shoes",       color:"#a0d8f0", label:"신발가게",   x:270,  w:120, h:170 },
+  { shop:"accessory",   color:"#b0e8b0", label:"액세서리샵", x:430,  w:120, h:190 },
+  { shop:"salon",       color:"#e0b0ff", label:"미용실",     x:590,  w:110, h:160 },
+  { shop:"convenience", color:"#fffb9f", label:"편의점",     x:750,  w:100, h:155 },
+  // Repeat for scroll
+  { shop:"clothes",     color:"#ffb0c0", label:"옷가게",     x:980,  w:130, h:200 },
+  { shop:"shoes",       color:"#b0e0f8", label:"신발가게",   x:1150, w:120, h:170 },
+  { shop:"accessory",   color:"#c0f0c0", label:"액세서리샵", x:1310, w:120, h:190 },
+  { shop:"salon",       color:"#d8c0ff", label:"미용실",     x:1470, w:110, h:160 },
+  { shop:"convenience", color:"#ffffc0", label:"편의점",     x:1630, w:100, h:155 },
+];
+
+// ===========================
+// GAME STATE
+// ===========================
+let gameState = {};
+let initialCharSnapshot = null;
+
+function resetGameState() {
+  gameState = {
+    money: 80000,
+    fashionPoints: 0,
+    subscribers: 0,
+    equipped: {
+      top: null,       // null = default
+      shoes: null,
+      hairStyle: null,
+      hairColor: null,
+      face: null,
+      hair: null,
+      accessory: null
+    },
+    purchased: new Set(),
+    partTimeWorkedToday: false,
+    partTimeDate: null,
+    postCooldown: false
+  };
+}
+
+// ===========================
+// SCREEN MANAGEMENT
+// ===========================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+// ===========================
+// BUILD STREET BUILDINGS
+// ===========================
+function buildStreet() {
+  const layer = document.getElementById('buildings-layer');
+  layer.innerHTML = '';
+  BUILDINGS.forEach(b => {
+    const el = document.createElement('div');
+    el.className = 'building shop-building';
+    el.dataset.shop = b.shop;
+    el.style.cssText = `position:absolute; bottom:100px; left:${b.x}px; cursor:pointer;`;
+    el.innerHTML = `
+      <div class="building-body" style="
+        width:${b.w}px; height:${b.h}px;
+        background:linear-gradient(180deg, ${b.color}, ${shadeColor(b.color, -20)});
+        border-radius:8px 8px 0 0;
+        position:relative;
+      ">
+        <div class="building-windows">
+          ${Array(8).fill('<div class="window"></div>').join('')}
+        </div>
+        <div class="building-sign">${b.label}</div>
+        <div class="shop-open-tag">タップして入る</div>
+      </div>
+    `;
+    el.addEventListener('click', () => openShop(b.shop));
+    layer.appendChild(el);
+  });
+}
+
+function shadeColor(hex, pct) {
+  // Simple hex shade
+  let r = parseInt(hex.slice(1,3),16);
+  let g = parseInt(hex.slice(3,5),16);
+  let b = parseInt(hex.slice(5,7),16);
+  r = Math.max(0, Math.min(255, r + pct));
+  g = Math.max(0, Math.min(255, g + pct));
+  b = Math.max(0, Math.min(255, b + pct));
+  return `#${r.toString(16).padStart(2,'0')}${g.toString(16).padStart(2,'0')}${b.toString(16).padStart(2,'0')}`;
+}
+
+// ===========================
+// CHARACTER MANAGEMENT
+// ===========================
+function applyAllEquipment() {
+  const eq = gameState.equipped;
+
+  // Top
+  const topEl = document.getElementById('char-top');
+  topEl.className = 'char-top';
+  if (eq.top) topEl.classList.add(eq.top);
+
+  // Bottom (hide if onepiece)
+  const botEl = document.getElementById('char-bottom');
+  botEl.style.display = eq.top === 'top-onepiece' ? 'none' : 'block';
+
+  // Shoes
+  const shoeEl = document.getElementById('char-shoes');
+  shoeEl.className = 'char-shoes';
+  if (eq.shoes) shoeEl.classList.add(eq.shoes);
+
+  // Hair (style + color + hairpin)
+  const hairEl = document.getElementById('char-hair');
+  hairEl.className = 'char-hair';
+  if (eq.hairStyle) hairEl.classList.add(eq.hairStyle);
+  if (eq.hairColor) hairEl.classList.add(eq.hairColor);
+  if (eq.hair === 'hair-hairpin') hairEl.classList.add('hair-hairpin');
+
+  // Face (sunglass)
+  const faceEl = document.getElementById('char-face');
+  faceEl.className = 'char-face';
+  if (eq.face === 'face-sunglass') faceEl.classList.add('face-sunglass');
+
+  // Accessory (bag)
+  const accEl = document.getElementById('char-accessory');
+  accEl.className = 'char-accessory';
+  if (eq.accessory === 'acc-bag') accEl.classList.add('acc-bag');
+}
+
+function buildCharacterDiv(forClear) {
+  // Returns a styled .char-body div reflecting current gameState
+  const eq = gameState.equipped;
+  const div = document.createElement('div');
+  div.className = 'char-body';
+  if (forClear) div.style.transform = 'scale(1.1)';
+
+  const hairEl = document.createElement('div');
+  hairEl.className = 'char-hair';
+  if (eq.hairStyle) hairEl.classList.add(eq.hairStyle);
+  if (eq.hairColor) hairEl.classList.add(eq.hairColor);
+  if (eq.hair === 'hair-hairpin') hairEl.classList.add('hair-hairpin');
+
+  const faceEl = document.createElement('div');
+  faceEl.className = 'char-face';
+  faceEl.textContent = '😊';
+  if (eq.face === 'face-sunglass') faceEl.classList.add('face-sunglass');
+
+  const topEl = document.createElement('div');
+  topEl.className = 'char-top';
+  if (eq.top) topEl.classList.add(eq.top);
+
+  const botEl = document.createElement('div');
+  botEl.className = 'char-bottom';
+  if (eq.top === 'top-onepiece') botEl.style.display = 'none';
+
+  const shoeEl = document.createElement('div');
+  shoeEl.className = 'char-shoes';
+  if (eq.shoes) shoeEl.classList.add(eq.shoes);
+
+  const accEl = document.createElement('div');
+  accEl.className = 'char-accessory';
+  if (eq.accessory === 'acc-bag') accEl.classList.add('acc-bag');
+
+  div.append(hairEl, faceEl, topEl, botEl, shoeEl, accEl);
+  return div;
+}
+
+function buildInitialCharDiv() {
+  // Always the jersey default look
+  const div = document.createElement('div');
+  div.className = 'char-body';
+  div.innerHTML = `
+    <div class="char-hair"></div>
+    <div class="char-face">😊</div>
+    <div class="char-top"></div>
+    <div class="char-bottom"></div>
+    <div class="char-shoes"></div>
+    <div class="char-accessory"></div>
+  `;
+  return div;
+}
+
+// ===========================
+// HUD UPDATE
+// ===========================
+function updateHUD() {
+  document.getElementById('hud-money-val').textContent = gameState.money.toLocaleString();
+  document.getElementById('hud-fp-val').textContent = gameState.fashionPoints;
+  document.getElementById('hud-subs-val').textContent = gameState.subscribers.toLocaleString();
+
+  const pct = Math.min(100, (gameState.subscribers / 1000000) * 100);
+  document.getElementById('progress-bar-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent =
+    `YouTube登録者: ${gameState.subscribers.toLocaleString()} / 1,000,000人`;
+}
+
+// ===========================
+// NOTIFICATION
+// ===========================
+let notifTimer = null;
+function showNotif(msg, color) {
+  const el = document.getElementById('notification');
+  el.textContent = msg;
+  el.style.background = color || 'rgba(0,0,0,0.8)';
+  el.classList.add('show');
+  if (notifTimer) clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ===========================
+// SHOP
+// ===========================
+function openShop(category) {
+  if (category === 'convenience') {
+    handlePartTimeWork();
+    return;
+  }
+  const meta = SHOP_META[category];
+  document.getElementById('shop-title').textContent = meta.icon + ' ' + meta.title;
+
+  const grid = document.getElementById('shop-items-grid');
+  grid.innerHTML = '';
+
+  ITEMS[category].forEach(item => {
+    const bought = gameState.purchased.has(item.id);
+    const canAfford = gameState.money >= item.price;
+
+    const card = document.createElement('div');
+    card.className = 'shop-item-card';
+    card.innerHTML = `
+      <div class="item-preview">${item.emoji}</div>
+      <div class="item-name">${item.name}</div>
+      <div class="item-name-ko">${item.nameKo}</div>
+      <div class="item-stats">
+        <span class="item-price">₩${item.price.toLocaleString()}</span>
+        <span class="item-fp">FP+${item.fp}</span>
+      </div>
+      <button class="btn-buy${bought?' purchased':''}"
+        ${bought?'disabled':''}
+        data-id="${item.id}">
+        ${bought ? '✓ 購入済み' : (canAfford ? '購入する' : '💸 お金が足りない')}
+      </button>
+    `;
+    if (!bought) {
+      card.querySelector('.btn-buy').addEventListener('click', () => handleBuy(item.id));
+    }
+    grid.appendChild(card);
+  });
+
+  showScreen('shop');
+}
+
+// ===========================
+// BUY ITEM
+// ===========================
+function handleBuy(itemId) {
+  const item = ALL_ITEMS.find(i => i.id === itemId);
+  if (!item) return;
+  if (gameState.money < item.price) {
+    showNotif('💸 お金が足りない！コンビニでバイトしよう！', '#e05c00');
+    document.getElementById('shop-modal').classList.add('shake');
+    setTimeout(() => document.getElementById('shop-modal').classList.remove('shake'), 400);
+    return;
+  }
+
+  // Save before snapshot
+  const beforeDiv = buildCharacterDiv(false);
+
+  // Apply purchase
+  gameState.money -= item.price;
+  gameState.fashionPoints += item.fp;
+  gameState.purchased.add(item.id);
+
+  // Update equipped slot
+  if (item.slot === 'top') {
+    gameState.equipped.top = item.cssClass;
+  } else if (item.slot === 'shoes') {
+    gameState.equipped.shoes = item.cssClass;
+  } else if (item.slot === 'hairStyle') {
+    gameState.equipped.hairStyle = item.cssClass;
+  } else if (item.slot === 'hairColor') {
+    gameState.equipped.hairColor = item.cssClass;
+  } else if (item.slot === 'face') {
+    gameState.equipped.face = item.cssClass;
+  } else if (item.slot === 'hair') {
+    gameState.equipped.hair = item.cssClass;
+  } else if (item.slot === 'accessory') {
+    gameState.equipped.accessory = item.cssClass;
+  }
+
+  applyAllEquipment();
+  updateHUD();
+  triggerSparkleEffect();
+
+  // Show dressup screen
+  const afterDiv = buildCharacterDiv(false);
+  document.getElementById('dressup-before').innerHTML = '';
+  document.getElementById('dressup-before').appendChild(beforeDiv);
+  document.getElementById('dressup-after').innerHTML = '';
+  document.getElementById('dressup-after').appendChild(afterDiv);
+  document.getElementById('dressup-fp-gained').textContent = `FP +${item.fp}！ (合計: ${gameState.fashionPoints} FP)`;
+
+  showScreen('dressup');
+}
+
+// ===========================
+// PART TIME WORK
+// ===========================
+function handlePartTimeWork() {
+  const today = new Date().toDateString();
+  if (gameState.partTimeDate === today && gameState.partTimeWorkedToday) {
+    showNotif('もう今日は働いたよ！明日また来てね🍙', '#e05c00');
+    return;
+  }
+  gameState.money += 10000;
+  gameState.partTimeWorkedToday = true;
+  gameState.partTimeDate = today;
+  updateHUD();
+  showNotif('편의점 バイト完了！₩10,000 ゲット！💰', '#4caf50');
+  triggerSparkleEffect();
+}
+
+// ===========================
+// SPARKLE EFFECT
+// ===========================
+function triggerSparkleEffect() {
+  const container = document.getElementById('sparkle-container');
+  const emojis = ['✨','⭐','💫','🌟','💖','🎀','💕'];
+  const rect = document.getElementById('game-container').getBoundingClientRect();
+  for (let i = 0; i < 14; i++) {
+    const el = document.createElement('div');
+    el.className = 'sparkle';
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    const startX = rect.left + Math.random() * rect.width;
+    const startY = rect.top + Math.random() * rect.height;
+    el.style.left = startX + 'px';
+    el.style.top = startY + 'px';
+    el.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+    el.style.setProperty('--dy', (Math.random() * -120 - 30) + 'px');
+    el.style.animationDelay = (Math.random() * 0.3) + 's';
+    container.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+}
+
+// ===========================
+// YOUTUBE
+// ===========================
+function renderYoutubeScreen() {
+  const thumb = document.getElementById('youtube-thumbnail');
+  thumb.innerHTML = '';
+  const charDiv = buildCharacterDiv(false);
+  charDiv.style.transform = 'scale(0.85)';
+  charDiv.style.marginTop = '10px';
+  thumb.appendChild(charDiv);
+  document.getElementById('youtube-result').style.display = 'none';
+  document.getElementById('youtube-post-btn').disabled = false;
+  document.getElementById('youtube-post-btn').textContent = '📤 動画を投稿する';
+}
+
+function handleYoutubePost() {
+  if (gameState.fashionPoints === 0) {
+    showNotif('もっとおしゃれになってから投稿しよう！💄', '#e05c00');
+    return;
+  }
+  const gained = calcSubscriberGain(gameState.fashionPoints);
+  gameState.subscribers += gained;
+  updateHUD();
+
+  document.getElementById('result-number').textContent = '+' + gained.toLocaleString();
+  document.getElementById('result-total').textContent =
+    `累計: ${gameState.subscribers.toLocaleString()} / 1,000,000人`;
+  document.getElementById('youtube-result').style.display = 'block';
+  document.getElementById('youtube-post-btn').disabled = true;
+  document.getElementById('youtube-post-btn').textContent = '✅ 投稿済み！';
+
+  if (gameState.subscribers >= 1000000) {
+    setTimeout(() => triggerClear(), 1800);
+  }
+}
+
+function calcSubscriberGain(fp) {
+  // Base: fp * random 80-200 factor
+  const mult = 80 + Math.random() * 120;
+  return Math.floor(fp * mult);
+}
+
+// ===========================
+// CLEAR
+// ===========================
+function triggerClear() {
+  // Show initial char
+  const beforeArea = document.getElementById('clear-before-char');
+  beforeArea.innerHTML = '';
+  beforeArea.appendChild(buildInitialCharDiv());
+
+  // Show current char
+  const afterArea = document.getElementById('clear-after-char');
+  afterArea.innerHTML = '';
+  afterArea.appendChild(buildCharacterDiv(true));
+
+  showScreen('clear');
+  startFireworks();
+}
+
+function startFireworks() {
+  const screen = document.getElementById('screen-clear');
+  const emojis = ['🎆','🎇','✨','🌟','🎊','🎉','💥'];
+  let count = 0;
+  const iv = setInterval(() => {
+    if (count++ > 30) { clearInterval(iv); return; }
+    const el = document.createElement('div');
+    el.className = 'firework';
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.left = (10 + Math.random() * 80) + '%';
+    el.style.top = (10 + Math.random() * 70) + '%';
+    screen.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }, 250);
+}
+
+// ===========================
+// WARDROBE (current coord check)
+// ===========================
+function showWardrobe() {
+  // Show a quick notification with current stats
+  const fp = gameState.fashionPoints;
+  const owned = gameState.purchased.size;
+  showNotif(`現在FP: ${fp} ✨ 購入済みアイテム: ${owned}個`, 'rgba(124,58,237,0.9)');
+}
+
+// ===========================
+// INIT GAME
+// ===========================
+function initGame() {
+  resetGameState();
+  buildStreet();
+  applyAllEquipment();
+  updateHUD();
+  showScreen('main');
+}
+
+// ===========================
+// EVENT LISTENERS
+// ===========================
+document.getElementById('btn-start').addEventListener('click', () => {
+  initGame();
+});
+
+document.getElementById('shop-close-btn').addEventListener('click', () => {
+  showScreen('main');
+});
+
+document.getElementById('btn-dressup-ok').addEventListener('click', () => {
+  showScreen('main');
+});
+
+document.getElementById('btn-youtube').addEventListener('click', () => {
+  renderYoutubeScreen();
+  showScreen('youtube');
+});
+
+document.getElementById('btn-wardrobe').addEventListener('click', showWardrobe);
+
+document.getElementById('youtube-post-btn').addEventListener('click', handleYoutubePost);
+
+document.getElementById('btn-youtube-back').addEventListener('click', () => {
+  showScreen('main');
+});
+
+document.getElementById('btn-restart').addEventListener('click', () => {
+  // Stop any ongoing fireworks by removing firework elements
+  document.querySelectorAll('.firework').forEach(e => e.remove());
+  initGame();
+});
+
+// Close shop on overlay click
+document.getElementById('screen-shop').addEventListener('click', function(e) {
+  if (e.target === this) showScreen('main');
+});
+</script>
+</body>
+</html>
